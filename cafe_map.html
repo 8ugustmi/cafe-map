@@ -410,16 +410,14 @@ document.addEventListener('click',()=>{
   const m=document.getElementById('shareMenu');if(m)m.classList.remove('open');
 });
 const KAKAO_JS_KEY='737af0232c13ea6433ed2a50d31d7359';
-let kakaoReady=false;
 function initKakao(){
   try{
     if(window.Kakao&&!window.Kakao.isInitialized()){
       window.Kakao.init(KAKAO_JS_KEY);
-      kakaoReady=true;
     }
-  }catch(err){kakaoReady=false;}
+  }catch(err){console.error('Kakao init error:',err);}
 }
-window.addEventListener('load',initKakao);
+initKakao(); // 스크립트 로드 즉시 실행
 
 function shareKakao(e,name){
   e.stopPropagation();
@@ -427,20 +425,20 @@ function shareKakao(e,name){
   const cafeName=decodeURIComponent(name);
   const url=window.location.href;
   // 1순위: Kakao Link API (앱키 입력 시 활성화)
-  if(kakaoReady&&window.Kakao&&window.Kakao.isInitialized()){
+  if(window.Kakao&&window.Kakao.isInitialized()){
     try{
-      window.Kakao.Link.sendDefault({
+      window.Kakao.Share.sendDefault({
         objectType:'feed',
         content:{
-          title:cafeName,
-          description:'카페 지도에서 발견한 숨은 카페 ☕',
+          title:cafeName+' | 카페 지도',
+          description:'카페 지도에서 발견한 감성 카페 ☕',
           imageUrl:'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=800&q=80',
           link:{mobileWebUrl:url,webUrl:url}
         },
         buttons:[{title:'카페 보러가기',link:{mobileWebUrl:url,webUrl:url}}]
       });
       return;
-    }catch(err){}
+    }catch(err){console.error('Kakao share error:',err);}
   }
   // 2순위: Web Share API (모바일 네이티브 공유 시트)
   if(navigator.share){
