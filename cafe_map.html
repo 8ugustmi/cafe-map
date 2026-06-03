@@ -6,99 +6,125 @@
 <title>카페 지도</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
-html,body{height:100%;font-family:-apple-system,'Noto Sans KR',sans-serif;color:#1c1917;background:#fff;}
+html,body{height:100%;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#111827;background:#fff;-webkit-font-smoothing:antialiased;}
 a{text-decoration:none;color:inherit;}
+button{font-family:inherit;}
 
+/* ── 레이아웃 ── */
 #app{display:flex;height:100vh;overflow:hidden;}
-#panel{width:390px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid #e7e5e4;background:#fff;}
+#panel{width:390px;flex-shrink:0;height:100%;display:flex;flex-direction:column;background:#fff;box-shadow:1px 0 0 #f3f4f6;}
 #map-wrap{flex:1;position:relative;}
 #map{width:100%;height:100%;}
 
-.panel-header{padding:16px 20px 12px;border-bottom:1px solid #f5f5f4;display:flex;align-items:center;gap:10px;position:sticky;top:0;background:#fff;z-index:10;}
-.back-btn{width:32px;height:32px;border:none;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:8px;color:#78716c;}
-.back-btn:hover{background:#f5f5f4;}
-.panel-title{font-size:16px;font-weight:700;color:#1c1917;}
+/* ── 헤더 ── */
+.panel-header{flex-shrink:0;display:flex;align-items:center;gap:10px;padding:0 24px;height:56px;border-bottom:1px solid #f3f4f6;background:#fff;z-index:10;}
+.back-btn{width:32px;height:32px;border:none;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:8px;color:#6b7280;flex-shrink:0;}
+.back-btn:hover{background:#f9fafb;}
+.panel-title{font-size:16px;font-weight:700;color:#111827;letter-spacing:-0.3px;}
 
-.cafe-info{padding:20px 20px 32px;}
-.cafe-name{font-size:22px;font-weight:800;color:#1c1917;margin-bottom:4px;}
-.cafe-category{font-size:13px;color:#78716c;margin-bottom:16px;}
+/* ── 콘텐츠 스크롤 영역 ── */
+#cafeContent{flex:1;overflow-y:auto;overflow-x:hidden;}
 
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px;}
-.tag{padding:4px 10px;background:#f5f5f4;border-radius:20px;font-size:12px;color:#57534e;}
+/* ── 히어로 이미지 ── */
+.hero-wrap{position:relative;width:100%;background:#f3f4f6;}
+.hero-img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;}
+.hero-fav{position:absolute;top:12px;right:12px;width:34px;height:34px;background:rgba(0,0,0,.35);border:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.hero-fav svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2;}
+.hero-fav.on svg{fill:#ef4444;stroke:#ef4444;}
+.thumbs-row{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:3px;}
+.thumb-img{width:100%;aspect-ratio:4/3;object-fit:cover;cursor:pointer;display:block;}
 
-/* 상세 정보 행 */
-.detail-row{display:flex;gap:10px;margin-bottom:12px;font-size:14px;color:#44403c;align-items:flex-start;}
-.detail-icon{width:18px;flex-shrink:0;margin-top:1px;font-size:15px;}
-.detail-label{color:#78716c;min-width:52px;flex-shrink:0;font-size:13px;}
-.detail-value{color:#1c1917;line-height:1.5;flex:1;}
+/* ── 기본 정보 ── */
+.info-top{padding:20px 24px 0;}
+.name-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px;}
+.cafe-name{font-size:22px;font-weight:800;color:#111827;letter-spacing:-0.5px;line-height:1.25;flex:1;}
+.status-pill{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:9999px;font-size:11px;font-weight:700;white-space:nowrap;flex-shrink:0;margin-top:4px;}
+.sp-open{background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0;}
+.sp-closed{background:#fef2f2;color:#dc2626;border:1px solid #fecaca;}
+.sp-off{background:#f9fafb;color:#6b7280;border:1px solid #e5e7eb;}
+.status-dot-sm{width:5px;height:5px;border-radius:50%;}
+.dot-sm-open{background:#22c55e;}
+.dot-sm-closed{background:#ef4444;}
+.dot-sm-off{background:#9ca3af;}
+.cafe-subtitle{font-size:13px;color:#9ca3af;margin-bottom:10px;letter-spacing:-0.1px;}
+.cafe-oneliner{font-size:15px;color:#78350f;line-height:1.7;margin-bottom:14px;letter-spacing:-0.2px;padding:14px 16px;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px;font-style:normal;font-weight:500;}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:20px;}
+.tag-badge{padding:5px 10px;background:#f9fafb;border:1px solid #f3f4f6;border-radius:8px;font-size:12px;font-weight:500;color:#4b5563;letter-spacing:-0.1px;}
 
-/* 영업시간 토글 */
-.hours-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;font-size:14px;}
-.hours-summary{flex:1;}
-.hours-top{display:flex;align-items:center;gap:8px;margin-bottom:2px;}
-.hours-status-text{font-size:13px;font-weight:600;}
-.s-open-text{color:#15803d;}
-.s-closed-text{color:#b91c1c;}
-.s-off-text{color:#78716c;}
-.hours-toggle{background:none;border:none;cursor:pointer;font-size:16px;color:#a8a29e;padding:0 2px;transition:transform .2s;line-height:1;margin-top:1px;}
-.hours-toggle.open{transform:rotate(180deg);}
-.hours-detail{display:none;margin-top:10px;border-top:1px solid #f5f5f4;padding-top:10px;}
-.hours-detail.open{display:block;}
-.hours-detail-row{display:flex;justify-content:space-between;padding:4px 0;font-size:13px;}
-.hours-detail-row .hd-day{color:#78716c;min-width:80px;}
-.hours-detail-row .hd-time{color:#1c1917;text-align:right;}
-.hours-detail-row.hd-today .hd-day{color:#1c1917;font-weight:700;}
-.hours-detail-row.hd-today .hd-time{font-weight:700;}
-.hours-detail-row.hd-closed .hd-day{color:#ef4444;}
-.hours-detail-row.hd-closed .hd-time{color:#ef4444;}
+/* ── 구분선 ── */
+.divider{height:8px;background:#f9fafb;border-top:1px solid #f3f4f6;border-bottom:1px solid #f3f4f6;}
 
-/* 어메니티 */
-.amenity-pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px;}
-.pill{display:flex;align-items:center;gap:4px;padding:5px 10px;border:1px solid #e7e5e4;border-radius:20px;font-size:12px;color:#57534e;}
+/* ── 상세 정보 리스트 ── */
+.detail-list{padding:0 24px;}
+.detail-item{display:flex;align-items:flex-start;gap:12px;padding:16px 0;border-bottom:1px solid #f9fafb;}
+.detail-item:last-child{border-bottom:none;}
+.d-icon{width:20px;height:20px;flex-shrink:0;margin-top:1px;color:#9ca3af;}
+.d-icon svg{width:20px;height:20px;}
+.d-body{flex:1;}
+.d-label{font-size:11px;font-weight:600;color:#9ca3af;margin-bottom:3px;letter-spacing:0.3px;text-transform:uppercase;}
+.d-value{font-size:14px;color:#374151;line-height:1.6;}
+.d-value.bold{font-weight:600;color:#111827;}
 
-/* 갤러리 */
-.gallery{margin-bottom:18px;}
-.gallery-main{width:100%;height:200px;border-radius:12px;background:#f5f5f4;display:flex;align-items:center;justify-content:center;}
+/* ── 영업시간 토글 ── */
+.hours-header{display:flex;align-items:center;justify-content:space-between;cursor:pointer;}
+.hours-status{font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;}
+.hs-open{color:#16a34a;}
+.hs-closed{color:#dc2626;}
+.hs-off{color:#6b7280;}
+.hours-sub{font-size:13px;color:#6b7280;margin-top:2px;}
+.hours-chevron{width:20px;height:20px;color:#9ca3af;transition:transform .22s;flex-shrink:0;}
+.hours-chevron.open{transform:rotate(180deg);}
+.hours-expanded{display:none;margin-top:12px;background:#f9fafb;border-radius:10px;overflow:hidden;}
+.hours-expanded.open{display:block;}
+.hours-exp-row{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;font-size:13px;}
+.hours-exp-row+.hours-exp-row{border-top:1px solid #f3f4f6;}
+.her-day{color:#6b7280;font-weight:500;}
+.her-time{color:#374151;font-weight:500;}
+.hours-exp-row.her-today .her-day{color:#111827;font-weight:700;}
+.hours-exp-row.her-today .her-time{color:#111827;font-weight:700;}
+.hours-exp-row.her-closed .her-day{color:#ef4444;font-weight:600;}
+.hours-exp-row.her-closed .her-time{color:#ef4444;}
 
-/* 액션 버튼 3개 */
-.action-btns{display:flex;gap:8px;margin-bottom:20px;position:relative;}
-.action-btn{flex:1;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:12px 8px;border-radius:12px;background:#f5f5f4;border:none;cursor:pointer;font-size:13px;font-weight:600;color:#1c1917;text-decoration:none;white-space:nowrap;}
-.action-btn:hover{background:#e7e5e4;}
-.action-btn svg{width:18px;height:18px;flex-shrink:0;}
-.action-btn.btn-naver{background:#03c75a;color:#fff;}
-.action-btn.btn-naver:hover{background:#02a94d;}
+/* ── 어메니티 칩 ── */
+.amenity-row{display:flex;flex-wrap:wrap;gap:8px;padding:16px 0;}
+.amenity-chip{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;background:#f9fafb;border:1px solid #f3f4f6;border-radius:10px;font-size:12px;font-weight:600;color:#374151;}
+.amenity-chip svg{width:14px;height:14px;color:#6b7280;}
+
+/* ── 하단 고정 버튼 ── */
+.action-bar{flex-shrink:0;padding:12px 16px 20px;background:#fff;border-top:1px solid #f3f4f6;box-shadow:0 -4px 16px rgba(0,0,0,.04);}
+.action-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;}
+.act-btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:13px 6px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;border:1.5px solid transparent;letter-spacing:-0.2px;transition:all .15s;text-decoration:none;white-space:nowrap;}
+.act-btn svg{width:16px;height:16px;flex-shrink:0;}
+.act-btn-outline{background:#fff;border-color:#e5e7eb;color:#374151;}
+.act-btn-outline:hover{background:#f9fafb;border-color:#d1d5db;}
+.act-btn-primary{background:#111827;color:#fff;border-color:#111827;}
+.act-btn-primary:hover{background:#1f2937;}
 .btn-hidden{display:none!important;}
 
-/* 공유 드롭다운 */
-.share-wrap{flex:1;position:relative;}
-.share-trigger{width:100%;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:12px 8px;border-radius:12px;background:#f5f5f4;border:none;cursor:pointer;font-size:13px;font-weight:600;color:#1c1917;white-space:nowrap;}
-.share-trigger:hover{background:#e7e5e4;}
-.share-trigger svg{width:18px;height:18px;flex-shrink:0;}
-.share-menu{display:none;position:absolute;bottom:calc(100% + 8px);right:0;background:#fff;border:1px solid #e7e5e4;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.14);min-width:160px;z-index:999;overflow:hidden;}
+/* ── 공유 드롭다운 ── */
+.share-wrap{position:relative;}
+.share-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;padding:13px 6px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;border:1.5px solid #e5e7eb;background:#fff;color:#374151;letter-spacing:-0.2px;white-space:nowrap;}
+.share-btn:hover{background:#f9fafb;}
+.share-btn svg{width:16px;height:16px;}
+.share-menu{display:none;position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);background:#fff;border:1px solid #e5e7eb;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.14);min-width:200px;overflow:hidden;z-index:9999;}
 .share-menu.open{display:block;}
-.share-menu-item{display:flex;align-items:center;gap:10px;padding:13px 16px;font-size:13px;font-weight:600;color:#1c1917;cursor:pointer;border:none;background:none;width:100%;text-align:left;}
-.share-menu-item:hover{background:#f9f8f7;}
-.share-menu-item+.share-menu-item{border-top:1px solid #f5f5f4;}
+.share-item{display:flex;align-items:center;gap:12px;padding:14px 20px;font-size:13px;font-weight:600;color:#111827;cursor:pointer;border:none;background:none;width:100%;text-align:left;}
+.share-item:hover{background:#f9fafb;}
+.share-item+.share-item{border-top:1px solid #f3f4f6;}
 
-/* 지도 컨트롤 */
+/* ── 지도 ── */
 .map-controls{position:absolute;bottom:20px;right:16px;display:flex;flex-direction:column;gap:6px;z-index:100;}
-.map-ctrl-btn{width:36px;height:36px;background:#fff;border:1px solid #e7e5e4;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;box-shadow:0 2px 6px rgba(0,0,0,.12);line-height:1;}
-.map-ctrl-btn:hover{background:#f5f5f4;}
+.map-ctrl-btn{width:38px;height:38px;background:#fff;border:1px solid #e5e7eb;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.10);line-height:1;}
+.map-ctrl-btn:hover{background:#f9fafb;}
+#auth-notice{display:none;position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(255,237,213,.97);border:1px solid #fdba74;border-radius:10px;padding:8px 16px;font-size:12px;color:#9a3412;z-index:200;box-shadow:0 2px 8px rgba(0,0,0,.1);white-space:nowrap;}
 
-#auth-notice{display:none;position:absolute;top:12px;left:50%;transform:translateX(-50%);
-  background:rgba(255,237,213,.97);border:1px solid #fdba74;border-radius:10px;
-  padding:8px 16px;font-size:12px;color:#9a3412;z-index:200;
-  box-shadow:0 2px 8px rgba(0,0,0,.1);white-space:nowrap;}
-
-/* 토스트 */
-#toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);
-  background:#1c1917;color:#fff;padding:10px 20px;border-radius:10px;
-  font-size:13px;font-weight:600;opacity:0;transition:opacity .3s;z-index:9999;pointer-events:none;}
+/* ── 토스트 ── */
+#toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:11px 22px;border-radius:12px;font-size:13px;font-weight:600;opacity:0;transition:opacity .25s;z-index:9999;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.2);}
 #toast.show{opacity:1;}
 
 @media(max-width:640px){
   #app{flex-direction:column;}
-  #panel{width:100%;height:55%;flex-shrink:0;border-right:none;border-bottom:1px solid #e7e5e4;}
+  #panel{width:100%;height:55%;flex-shrink:0;}
   #map-wrap{height:45%;}
 }
 </style>
@@ -108,11 +134,12 @@ a{text-decoration:none;color:inherit;}
   <div id="panel">
     <div class="panel-header">
       <button class="back-btn" onclick="window.history.back()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
       </button>
       <span class="panel-title">카페 지도</span>
     </div>
-    <div class="cafe-info" id="cafeInfo"></div>
+    <div id="cafeContent"></div>
+    <div class="action-bar" id="actionBar"></div>
   </div>
   <div id="map-wrap">
     <div id="map"></div>
@@ -126,263 +153,232 @@ a{text-decoration:none;color:inherit;}
 </div>
 <div id="toast"></div>
 
+<script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js" crossorigin="anonymous"></script>
 <script src="https://openapi.map.naver.com/openapi/v3/maps.js?ncpClientId=7ki8ty5zyx" onerror="onNaverLoadError()"></script>
 <script>
-/* ═══════════════════════════════════
-   데이터
-   ═══════════════════════════════════ */
+/* ══════════════════════════════════════
+   이미지 풀 (Unsplash 감성 카페)
+   ══════════════════════════════════════ */
+const IMG_POOL = [
+  ['1501339847302-ac426a4a7cbb','1509042239860-f550ce710b93','1445116572660-236099ec97a0','1466978913421-dad2ebd01d17'],
+  ['1554118811-1e0d58224f24','1517433670267-08bbd4be890f','1453614512568-c4024d13c247','1495474472287-4d71bcdd2085'],
+  ['1558618666-fcd25c85cd64','1565193566173-7a0ee3dbe261','1572119865084-43c285814d63','1521017432531-fbd92d768814'],
+  ['1542314831-068cd1dbfeeb','1507003211169-0a1dd7228f2d','1568702846914-96b305d2aaeb','1501339847302-ac426a4a7cbb'],
+  ['1445116572660-236099ec97a0','1495474472287-4d71bcdd2085','1554118811-1e0d58224f24','1509042239860-f550ce710b93'],
+  ['1517433670267-08bbd4be890f','1542314831-068cd1dbfeeb','1453614512568-c4024d13c247','1558618666-fcd25c85cd64'],
+];
+function imgUrl(id,w=800){return`https://images.unsplash.com/photo-${id}?w=${w}&q=80`;}
+function cafeImgs(cafe){const s=IMG_POOL[(cafe.id-1)%IMG_POOL.length];return{hero:imgUrl(s[0]),t1:imgUrl(s[1],300),t2:imgUrl(s[2],300),t3:imgUrl(s[3],300)};}
+
+/* ══════════════════════════════════════
+   카페 데이터
+   ══════════════════════════════════════ */
 const CAFES = [
-  {id:1,name:'브라운하우스 연남',category:'감성 카페',address:'서울 마포구 동교로50길 25 2, 3층',hours:'12:00 - 22:00',closed:'',parking:'공영주차장',pet:false,tags:['미드센추리모던','디자인가구','작업하기좋은','소품샵'],instagramUrl:'https://www.instagram.com/braunhaus_kr',naverMapUrl:'https://map.naver.com/v5/search/브라운하우스 연남',lat:37.5634,lng:126.9256,color:'#1c1917'},
-  {id:2,name:'라이브와이어',category:'드립 카페',address:'서울 영등포구 가마산로 503-1 2층',hours:'화-목 10:00-19:00 / 금-토 10:00-22:00',closed:'월',parking:'공영주차장',pet:true,tags:['감성카페','드립커피','식물카페','감각적'],instagramUrl:'https://www.instagram.com/livewire_seoul',naverMapUrl:'https://map.naver.com/v5/search/라이브와이어 영등포',lat:37.5098,lng:126.8732,color:'#1c1917'},
-  {id:3,name:'커피바 문턱',category:'심야 카페',address:'서울 광진구 천호대로 517 1층 104호',hours:'월-금 12:00-02:00 / 토-일 11:00-02:00',closed:'',parking:'가능',pet:false,tags:['심야카페','아지트무드','레트로감성','혼커'],instagramUrl:'https://www.instagram.com/coffeebar.munteok',naverMapUrl:'https://map.naver.com/v5/search/커피바 문턱 광진',lat:37.5456,lng:127.0934,color:'#1c1917'},
-  {id:4,name:'탐석과 사랑',category:'감성 카페',address:'서울 동대문구 망우로 99 2층',hours:'12:00 - 24:00',closed:'',parking:'공영주차장',pet:false,tags:['아늑한','작업하기좋은','차분한'],instagramUrl:'https://www.instagram.com/findourlovelovelove',naverMapUrl:'https://map.naver.com/v5/search/탐석과사랑 동대문',lat:37.5634,lng:127.0423,color:'#1c1917'},
-  {id:5,name:'약수터',category:'와인바 카페',address:'서울 중구 다산로8길 11 2층 (신당동)',hours:'12:00 - 24:00',closed:'',parking:'',pet:false,tags:['작업하기좋은','와인바','빈티지','우드톤'],instagramUrl:'http://instagram.com/yaksuteoo',naverMapUrl:'https://map.naver.com/v5/search/약수터카페 신당동',lat:37.5589,lng:127.0134,color:'#1c1917'},
-  {id:6,name:'리브레리',category:'북카페',address:'서울 영등포구 양산로25길 3 1층',hours:'월-금 12:00-24:00 / 토-일 11:00-24:00',closed:'',parking:'',pet:true,tags:['작업하기좋은','조용한','카공족'],instagramUrl:'http://www.instagram.com/librairiecoffee',naverMapUrl:'https://map.naver.com/v5/search/리브레리 영등포',lat:37.5145,lng:126.9034,color:'#1c1917'},
-  {id:7,name:'마이포터리',category:'공방 카페',address:'경기 남양주시 수동면 비룡로782번길 71-40',hours:'11:00 - 20:00',closed:'월, 화',parking:'가능',pet:true,tags:['도자기공방','루프탑','우드톤','마운틴뷰'],instagramUrl:'https://www.instagram.com/mypottery_',naverMapUrl:'https://map.naver.com/v5/search/마이포터리 남양주',lat:37.7214,lng:127.3897,color:'#0f6e56'},
-  {id:8,name:'아유 스페이스',category:'대형 카페',address:'경기 남양주시 화도읍 북한강로1462번길 71',hours:'평일 10:00-20:00 / 주말 10:00-21:00',closed:'',parking:'가능',pet:true,tags:['대형카페','테라스','브런치','북한강뷰'],instagramUrl:'https://www.instagram.com/ayu.space',naverMapUrl:'https://map.naver.com/v5/search/아유스페이스 남양주',lat:37.6028,lng:127.3212,color:'#0f6e56'},
-  {id:9,name:'브리끄',category:'루프탑 카페',address:'경기 남양주시 화도읍 북한강로 1696-2',hours:'10:00 - 22:00',closed:'',parking:'가능',pet:false,tags:['북한강뷰','대형카페','야외잔디밭','루프탑'],instagramUrl:'https://www.instagram.com/brique__cafe',naverMapUrl:'https://map.naver.com/v5/search/브리끄 남양주',lat:37.6067,lng:127.3256,color:'#0f6e56'},
-  {id:10,name:'왈츠와 닥터만',category:'유럽감성 카페',address:'경기 남양주시 조안면 북한강로 856-37',hours:'11:00 - 21:00',closed:'',parking:'가능',pet:false,tags:['유럽감성','테라스','고풍스러운','북한강뷰'],instagramUrl:'https://www.instagram.com/waltzndrmahn',naverMapUrl:'https://map.naver.com/v5/search/왈츠와닥터만',lat:37.6089,lng:127.2678,color:'#0f6e56'},
-  {id:11,name:'카페 상수씨 화도본점',category:'감성 카페',address:'경기 남양주시 화도읍 비룡로 195-20',hours:'화-금 10:30-19:00 / 토-일 10:30-20:00',closed:'월',parking:'가능',pet:true,tags:['우드톤','감성적인','테라스'],instagramUrl:'https://www.instagram.com/sanssouci_cafe',naverMapUrl:'https://map.naver.com/v5/search/카페상수씨 화도',lat:37.6312,lng:127.3089,color:'#0f6e56'},
-  {id:12,name:'떼오스커피로스터스',category:'로스터리 카페',address:'경기 남양주시 화도읍 경춘로 2326-61',hours:'월/화/목/토 09:00-22:00 / 수/금 09:00-17:00',closed:'일',parking:'가능',pet:true,tags:['아늑한','재즈공연'],instagramUrl:'https://www.instagram.com/theoscoffee_roasters',naverMapUrl:'https://map.naver.com/v5/search/떼오스커피로스터스',lat:37.6378,lng:127.3234,color:'#0f6e56'},
-  {id:13,name:'모모다인 오픈하우스',category:'비닐하우스 카페',address:'경기 남양주시 진접읍 양진로684번길 35 1층',hours:'화-금 10:00-19:00 / 토-일 10:00-20:00',closed:'월',parking:'가능',pet:false,tags:['아늑한','우드톤','비닐하우스','야외테라스'],instagramUrl:'https://www.instagram.com/momodine_openhaus',naverMapUrl:'https://map.naver.com/v5/search/모모다인 오픈하우스',lat:37.7056,lng:127.1534,color:'#0f6e56'},
-  {id:14,name:'테이블스라운지 북한강점',category:'대형 카페',address:'경기 남양주시 화도읍 북한강로 1694 2-3층',hours:'09:30 - 22:00',closed:'',parking:'가능',pet:false,tags:['대형카페','북한강뷰','테라스','베이커리카페'],instagramUrl:'https://www.instagram.com/tables_lounge',naverMapUrl:'https://map.naver.com/v5/search/테이블스라운지 북한강',lat:37.6067,lng:127.3245,color:'#0f6e56'},
-  {id:15,name:'카페 발랑솔',category:'리버뷰 카페',address:'경기 남양주시 화도읍 북한강로 1190 1층',hours:'10:30 - 23:00',closed:'',parking:'가능',pet:true,tags:['북한강뷰','피크닉','야외정원','갤러리'],instagramUrl:'https://www.instagram.com/cafe.valensole',naverMapUrl:'https://map.naver.com/v5/search/카페발랑솔',lat:37.6012,lng:127.3123,color:'#0f6e56'},
-  {id:16,name:'베녜',category:'베이커리 카페',address:'경기 양평군 양평읍 마유산로 71',hours:'11:00 - 18:00',closed:'월',parking:'가능',pet:false,tags:['수제도넛','유럽풍'],instagramUrl:'https://www.instagram.com/beignet.bakeshop',naverMapUrl:'https://map.naver.com/v5/search/베녜 양평',lat:37.4912,lng:127.5145,color:'#4338ca'},
-  {id:17,name:'카페 오누이',category:'정원 카페',address:'경기 양평군 서종면 황순원로 455-1',hours:'10:00 - 19:00',closed:'수',parking:'가능',pet:false,tags:['정원카페','통창뷰','조용한','모던'],instagramUrl:'https://www.instagram.com/cafe_onui',naverMapUrl:'https://map.naver.com/v5/search/카페오누이 양평',lat:37.5312,lng:127.5178,color:'#4338ca'},
-  {id:18,name:'하우스베이커리',category:'한옥 카페',address:'경기 양평군 서종면 북한강로 684',hours:'월-금 10:30-20:00 / 토-일 10:00-20:00',closed:'',parking:'가능',pet:true,tags:['한옥카페','테라스','고즈넉한'],instagramUrl:'https://www.instagram.com/haus.bakery',naverMapUrl:'https://map.naver.com/v5/search/하우스베이커리 양평',lat:37.5534,lng:127.4678,color:'#4338ca'},
-  {id:19,name:'로우드',category:'온실 카페',address:'경기 양평군 강상면 강남로 1604',hours:'토-일 11:00-19:00',closed:'월-금 (공휴일 정상영업)',parking:'가능',pet:false,tags:['온실카페','야외테라스','우드톤','자연광'],instagramUrl:'https://www.instagram.com/raw.wood.space',naverMapUrl:'https://map.naver.com/v5/search/로우드 양평',lat:37.4567,lng:127.5234,color:'#4338ca'},
-  {id:20,name:'하록수림',category:'숲속 카페',address:'경기 양평군 옥천면 용천로219번길 21',hours:'11:00 - 19:00',closed:'수',parking:'가능',pet:true,tags:['숲속','자연친화적','계곡옆','오두막감성'],instagramUrl:'',naverMapUrl:'https://map.naver.com/v5/search/하록수림 양평',lat:37.5012,lng:127.5567,color:'#4338ca'},
-  {id:21,name:'브라운테일커피',category:'강변 카페',address:'경기 양평군 양평읍 양근강변길 106 1층',hours:'화 10:00-17:00 / 수-일 10:00-20:00',closed:'월',parking:'공영주차장',pet:true,tags:['편안한','여유로운'],instagramUrl:'https://www.instagram.com/brauntail.coffee',naverMapUrl:'https://map.naver.com/v5/search/브라운테일커피 양평',lat:37.4934,lng:127.4956,color:'#4338ca'},
-  {id:22,name:'루루루',category:'호텔감성 카페',address:'경기 양평군 개군면 앙덕길69번길 11 1층',hours:'10:00 - 18:00',closed:'월-수',parking:'가능',pet:true,tags:['호텔감성','빈티지','조용한'],instagramUrl:'https://www.instagram.com/lululu_cafe',naverMapUrl:'https://map.naver.com/v5/search/루루루카페 양평',lat:37.4678,lng:127.4789,color:'#4338ca'},
-  {id:23,name:'페이지모먼트',category:'감성 카페',address:'경기 양평군 서종면 황순원로 13',hours:'10:00 - 18:00',closed:'화-수',parking:'가능',pet:true,tags:['화이트우드톤','테라스','디저트'],instagramUrl:'https://www.instagram.com/page__moment',naverMapUrl:'https://map.naver.com/v5/search/페이지모먼트 양평',lat:37.5578,lng:127.4678,color:'#4338ca'},
-  {id:24,name:'아프레',category:'브런치 카페',address:'경기 성남시 분당구 판교로25번길 18-4 1층',hours:'평일 10:00-20:00 / 주말 10:00-21:00',closed:'수',parking:'가능',pet:false,tags:['브런치','디저트맛집','화이트톤','오픈키친'],instagramUrl:'https://www.instagram.com/appret.kr',naverMapUrl:'https://map.naver.com/v5/search/아프레 판교',lat:37.3967,lng:127.1052,color:'#c2410c'},
-  {id:25,name:'카페 악토버 판교',category:'브런치 카페',address:'경기 성남시 분당구 동판교로52번길 9 1층',hours:'10:30 - 18:00',closed:'',parking:'공영주차장',pet:true,tags:['브런치','야외테라스','깔끔한'],instagramUrl:'https://www.instagram.com/cafeoctober.pg',naverMapUrl:'https://map.naver.com/v5/search/카페악토버 판교',lat:37.3897,lng:127.1134,color:'#c2410c'},
-  {id:26,name:'트리즈',category:'대형 카페',address:'경기 성남시 수정구 금토로 182-1 1-3층',hours:'월-금 10:00-18:00 / 토-일 10:00-18:30',closed:'',parking:'가능',pet:true,tags:['대형카페','숲뷰','모던심플','루프탑'],instagramUrl:'https://www.instagram.com/cafe__treez',naverMapUrl:'https://map.naver.com/v5/search/트리즈카페 성남',lat:37.4012,lng:127.1234,color:'#c2410c'},
-  {id:27,name:'모쓰',category:'대형 카페',address:'경기 성남시 분당구 새마을로 257 1층',hours:'09:00 - 21:00',closed:'일',parking:'가능',pet:false,tags:['대형카페','율동공원','브런치','야외테라스'],instagramUrl:'https://www.instagram.com/mossismosss',naverMapUrl:'https://map.naver.com/v5/search/모쓰카페 분당',lat:37.3589,lng:127.1123,color:'#c2410c'},
-  {id:28,name:'공원스크립트',category:'대형 카페',address:'경기도 용인시 수지구 이종무로 80 1-2층',hours:'11:00 - 21:00',closed:'',parking:'가능',pet:false,tags:['청음실','감각적인','대형카페','작업하기좋은'],instagramUrl:'https://www.instagram.com/gongonescript',naverMapUrl:'https://map.naver.com/v5/search/공원스크립트 용인',lat:37.3218,lng:127.0934,color:'#7c3aed'},
-  {id:29,name:'아이소',category:'대형 카페',address:'경기 용인시 처인구 양지면 은이로 72',hours:'10:00 - 20:30',closed:'',parking:'가능',pet:false,tags:['대형카페','야외테라스','미니멀디자인','드립커피'],instagramUrl:'https://www.instagram.com/aiso_official',naverMapUrl:'https://map.naver.com/v5/search/아이소카페 용인',lat:37.2345,lng:127.1523,color:'#7c3aed'},
-  {id:30,name:'페러렐',category:'모던 카페',address:'경기 용인시 처인구 모현읍 오산로 54',hours:'10:00 - 21:00',closed:'',parking:'가능',pet:false,tags:['모던건축물','대형통창','논밭뷰','갤러리느낌'],instagramUrl:'',naverMapUrl:'https://map.naver.com/v5/search/페러렐카페 용인',lat:37.3312,lng:127.1867,color:'#7c3aed'},
-  {id:31,name:'논 콤팩트',category:'대형 카페',address:'경기 용인시 처인구 모현읍 갈월로 64-4 1층',hours:'10:00 - 20:00',closed:'화수목',parking:'가능',pet:true,tags:['대형카페','미드센추리모던','디저트맛집'],instagramUrl:'https://www.instagram.com/non.compact',naverMapUrl:'https://map.naver.com/v5/search/논콤팩트 용인',lat:37.3345,lng:127.1789,color:'#7c3aed'},
-  {id:32,name:'마지모우',category:'복합문화공간',address:'경기 용인시 수지구 신봉1로 401 1-2층',hours:'09:00 - 21:00',closed:'',parking:'가능',pet:false,tags:['복합문화공간','브런치','대형카페','모로코감성'],instagramUrl:'https://www.instagram.com/mazimou.official',naverMapUrl:'https://map.naver.com/v5/search/마지모우 용인',lat:37.3123,lng:127.0578,color:'#7c3aed'},
-  {id:33,name:'수연목서',category:'북카페',address:'경기 여주시 산북면 주어로 58',hours:'수-금 10:30-18:00 / 토 10:30-20:00 / 일 10:30-19:00',closed:'월, 화',parking:'가능',pet:false,tags:['북카페','조용한','여유로운'],instagramUrl:'https://www.instagram.com/suyonmokseo',naverMapUrl:'https://map.naver.com/v5/search/수연목서',lat:37.3456,lng:127.6578,color:'#b45309'},
-  {id:34,name:'티하우스에덴',category:'가든 카페',address:'경기 이천시 마장면 서이천로 449-79',hours:'09:00 - 19:00',closed:'',parking:'가능',pet:false,tags:['가든카페','유럽식정원','초록가득한'],instagramUrl:'https://www.instagram.com/tea_house_eden',naverMapUrl:'https://map.naver.com/v5/search/티하우스에덴 이천',lat:37.2734,lng:127.4523,color:'#b45309'},
-  {id:35,name:'노프트',category:'24시 카페',address:'경기 광주시 새말길 280-59',hours:'00:00 - 24:00',closed:'연중무휴',parking:'가능',pet:true,tags:['24시연중무휴','대형카페','브런치','작업하기좋은'],instagramUrl:'https://www.instagram.com/knoft_24h',naverMapUrl:'https://map.naver.com/v5/search/노프트카페 광주',lat:37.4234,lng:127.2456,color:'#b45309'},
-  {id:36,name:'카페소요 경기광주',category:'감성 카페',address:'경기 광주시 순암로 236-18 1-3층',hours:'11:00 - 22:00',closed:'',parking:'가능',pet:true,tags:['세련된'],instagramUrl:'https://www.instagram.com/cafe_soyo',naverMapUrl:'https://map.naver.com/v5/search/카페소요 광주',lat:37.4123,lng:127.2345,color:'#b45309'},
-  {id:37,name:'아나키아',category:'복합문화공간',address:'경기 의정부시 잔돌길 22',hours:'카페 10:00-22:00 / 레스토랑 10:30-21:00',closed:'',parking:'가능',pet:false,tags:['초대형카페','호텔식인테리어','라이브공연'],instagramUrl:'https://www.instagram.com/anarkh.official',naverMapUrl:'https://map.naver.com/v5/search/아나키아 의정부',lat:37.7234,lng:127.0456,color:'#b45309'},
-  {id:38,name:'몽브레뉴 가평본점',category:'대형 카페',address:'경기 가평군 설악면 신천중앙로 76-136',hours:'월-금 10:00-19:30 / 토-일 10:00-20:00',closed:'화',parking:'가능',pet:false,tags:['대형카페','야외정원'],instagramUrl:'',naverMapUrl:'https://map.naver.com/v5/search/몽브레뉴 가평',lat:37.7123,lng:127.5234,color:'#b45309'},
-  {id:39,name:'도심다원',category:'티하우스',address:'경남 하동군 화개면 신촌도심길 43-22',hours:'10:00 - 17:00',closed:'',parking:'가능',pet:false,tags:['하동녹차밭','인생샷스팟','티하우스'],instagramUrl:'',naverMapUrl:'https://map.naver.com/v5/search/도심다원 하동',lat:35.0923,lng:127.6756,color:'#be185d'},
-  {id:40,name:'로제드파리',category:'유럽감성 카페',address:'경북 경주시 사정로57번길 26',hours:'월-목 12:00-21:00 / 금-일 12:00-22:00',closed:'',parking:'공영주차장',pet:true,tags:['유럽감성','비주얼디저트','황리단길'],instagramUrl:'https://www.instagram.com/rose_de__paris',naverMapUrl:'https://map.naver.com/v5/search/로제드파리 경주',lat:35.8378,lng:129.2098,color:'#be185d'},
-  {id:41,name:'아우트로커피',category:'대형 카페',address:'충북 청주시 흥덕구 강서로 125',hours:'11:00 - 22:00',closed:'',parking:'가능',pet:false,tags:['대형카페','자연친화적','통창뷰'],instagramUrl:'https://www.instagram.com/outro_coffee',naverMapUrl:'https://map.naver.com/v5/search/아우트로커피 청주',lat:36.6289,lng:127.4234,color:'#be185d'},
-  {id:42,name:'슈슈모아',category:'루프탑 카페',address:'경북 포항시 북구 우창로 81',hours:'09:00 - 23:00',closed:'',parking:'가능',pet:false,tags:['브런치','루프탑','테라스'],instagramUrl:'https://www.instagram.com/chouchoumoi_cafe',naverMapUrl:'https://map.naver.com/v5/search/슈슈모아 포항',lat:36.0234,lng:129.3456,color:'#be185d'},
-  {id:43,name:'주변인 김파랑',category:'에스프레소바',address:'강원 고성군 토성면 천진주택길 3 1층',hours:'08:00 - 17:00',closed:'화, 수',parking:'가능',pet:true,tags:['에스프레소바','미니멀리즘','조용한'],instagramUrl:'https://www.instagram.com/033.kimparang',naverMapUrl:'https://map.naver.com/v5/search/주변인김파랑 고성',lat:38.2234,lng:128.5678,color:'#be185d'},
-  {id:44,name:'테라로사 경포호수점',category:'북카페',address:'강원 강릉시 난설헌로 145',hours:'09:00 - 21:00',closed:'',parking:'가능',pet:false,tags:['북카페','경포호수뷰','건축미','핸드드립'],instagramUrl:'https://www.instagram.com/terarosacoffee',naverMapUrl:'https://map.naver.com/v5/search/테라로사 경포',lat:37.7934,lng:128.8967,color:'#be185d'}
+  {id:1,name:'브라운하우스 연남',category:'미드센추리모던 카페 · 소품샵',oneliner:'빈티지 소품 구경하다 커피까지 시키게 되는 연남동 덫. 한 번 들어가면 쉽게 못 나와.',address:'서울 마포구 동교로50길 25 2, 3층',hours:'12:00 - 22:00',closed:'',parking:'공영주차장',pet:false,tags:['미드센추리모던','디자인가구','작업하기좋은','아늑한','소품샵'],instagramUrl:'https://www.instagram.com/braunhaus_kr',naverMapUrl:'https://map.naver.com/v5/search/브라운하우스 연남',lat:37.5634,lng:126.9256,color:'#1c1917'},
+  {id:2,name:'라이브와이어',category:'드립커피 · 식물카페',oneliner:'초록 식물들 사이에 드립커피 한 잔. 도심 카페인지 정글인지 헷갈리는 게 포인트.',address:'서울 영등포구 가마산로 503-1 2층',hours:'화-목 10:00-19:00 / 금-토 10:00-22:00',closed:'월',parking:'공영주차장',pet:true,tags:['감성카페','드립커피','식물카페','감각적'],instagramUrl:'https://www.instagram.com/livewire_seoul',naverMapUrl:'https://map.naver.com/v5/search/라이브와이어 영등포',lat:37.5098,lng:126.8732,color:'#1c1917'},
+  {id:3,name:'커피바 문턱',category:'심야카페 · 레트로감성',oneliner:'자정이 넘어도 불 켜져 있음. 오늘도 집 못 가는 야행성 인간들의 공식 집결지.',address:'서울 광진구 천호대로 517 1층 104호',hours:'월-금 12:00-02:00 / 토-일 11:00-02:00',closed:'',parking:'가능',pet:false,tags:['심야카페','아지트무드','레트로감성','혼커'],instagramUrl:'https://www.instagram.com/coffeebar.munteok',naverMapUrl:'https://map.naver.com/v5/search/커피바 문턱 광진',lat:37.5456,lng:127.0934,color:'#1c1917'},
+  {id:4,name:'탐석과 사랑',category:'감성카페 · 작업공간',oneliner:'이름부터 작업 오라는 느낌. 자정까지 노트북 놓고 눌러앉기 딱 좋은 동대문 아지트.',address:'서울 동대문구 망우로 99 2층',hours:'12:00 - 24:00',closed:'',parking:'공영주차장',pet:false,tags:['아늑한','작업하기좋은','차분한'],instagramUrl:'https://www.instagram.com/findourlovelovelove',naverMapUrl:'https://map.naver.com/v5/search/탐석과사랑 동대문',lat:37.5634,lng:127.0423,color:'#1c1917'},
+  {id:5,name:'약수터',category:'와인바 · 빈티지카페',oneliner:'낮엔 커피, 밤엔 와인. 신당동 어른들의 비밀 아지트라서 위치는 살짝 비밀.',address:'서울 중구 다산로8길 11 2층 (신당동)',hours:'12:00 - 24:00',closed:'',parking:'',pet:false,tags:['작업하기좋은','와인바','빈티지','우드톤'],instagramUrl:'http://instagram.com/yaksuteoo',naverMapUrl:'https://map.naver.com/v5/search/약수터카페 신당동',lat:37.5589,lng:127.0134,color:'#1c1917'},
+  {id:6,name:'리브레리',category:'북카페 · 카공',oneliner:'자정까지 불 켜진 북카페. 야행성 카공족들에겐 성지나 다름없는 곳.',address:'서울 영등포구 양산로25길 3 1층',hours:'월-금 12:00-24:00 / 토-일 11:00-24:00',closed:'',parking:'',pet:true,tags:['작업하기좋은','조용한','카공족'],instagramUrl:'http://www.instagram.com/librairiecoffee',naverMapUrl:'https://map.naver.com/v5/search/리브레리 영등포',lat:37.5145,lng:126.9034,color:'#1c1917'},
+  {id:7,name:'마이포터리',category:'도자기공방 · 감성카페',oneliner:'흙 빚으며 마시는 커피, 이런 힐링이 또 있나. 남양주 깊숙한 도자기 공방 카페.',address:'경기 남양주시 수동면 비룡로782번길 71-40',hours:'11:00 - 20:00',closed:'월, 화',parking:'가능',pet:true,tags:['도자기공방','루프탑','우드톤','마운틴뷰','감성소품'],instagramUrl:'https://www.instagram.com/mypottery_',naverMapUrl:'https://map.naver.com/v5/search/마이포터리 남양주',lat:37.7214,lng:127.3897,color:'#0f6e56'},
+  {id:8,name:'아유 스페이스',category:'대형카페 · 북한강뷰',oneliner:'북한강이 창문 전체에 꽉 차는 그 자리. 반려동물 OK, 주차 OK, 뷰는 말 안 해도 OK.',address:'경기 남양주시 화도읍 북한강로1462번길 71',hours:'평일 10:00-20:00 / 주말 10:00-21:00',closed:'',parking:'가능',pet:true,tags:['대형카페','테라스','브런치','북한강뷰'],instagramUrl:'https://www.instagram.com/ayu.space',naverMapUrl:'https://map.naver.com/v5/search/아유스페이스 남양주',lat:37.6028,lng:127.3212,color:'#0f6e56'},
+  {id:9,name:'브리끄',category:'루프탑카페 · 북한강뷰',oneliner:'루프탑에서 바라보는 북한강 노을이 오늘도 인스타 업로드 예약 완료.',address:'경기 남양주시 화도읍 북한강로 1696-2',hours:'10:00 - 22:00',closed:'',parking:'가능',pet:false,tags:['북한강뷰','대형카페','야외잔디밭','테라스','루프탑'],instagramUrl:'https://www.instagram.com/brique__cafe',naverMapUrl:'https://map.naver.com/v5/search/브리끄 남양주',lat:37.6067,lng:127.3256,color:'#0f6e56'},
+  {id:10,name:'왈츠와 닥터만',category:'유럽감성카페 · 북한강뷰',oneliner:'왈츠 선율이 어울리는 강가의 고풍스러운 공간. 클래식한 오후가 그리울 때 딱.',address:'경기 남양주시 조안면 북한강로 856-37',hours:'11:00 - 21:00',closed:'',parking:'가능',pet:false,tags:['유럽감성','테라스','고풍스러운','북한강뷰'],instagramUrl:'https://www.instagram.com/waltzndrmahn',naverMapUrl:'https://map.naver.com/v5/search/왈츠와닥터만',lat:37.6089,lng:127.2678,color:'#0f6e56'},
+  {id:11,name:'카페 상수씨 화도본점',category:'감성카페 · 테라스',oneliner:'월요일 쉬니까 화요일 오전이 황금타임. 테라스 자리는 당연히 먼저 온 사람 게 맞음.',address:'경기 남양주시 화도읍 비룡로 195-20',hours:'화-금 10:30-19:00 / 토-일 10:30-20:00',closed:'월',parking:'가능',pet:true,tags:['우드톤','감성적인','테라스'],instagramUrl:'https://www.instagram.com/sanssouci_cafe',naverMapUrl:'https://map.naver.com/v5/search/카페상수씨 화도',lat:37.6312,lng:127.3089,color:'#0f6e56'},
+  {id:12,name:'떼오스커피로스터스',category:'로스터리카페 · 재즈공연',oneliner:'일요일만 빼고 재즈 공연까지 있는 남양주 숨은 보석. 원두 향과 재즈가 섞이는 밤.',address:'경기 남양주시 화도읍 경춘로 2326-61',hours:'월/화/목/토 09:00-22:00 / 수/금 09:00-17:00',closed:'일',parking:'가능',pet:true,tags:['아늑한','재즈공연'],instagramUrl:'https://www.instagram.com/theoscoffee_roasters',naverMapUrl:'https://map.naver.com/v5/search/떼오스커피로스터스',lat:37.6378,lng:127.3234,color:'#0f6e56'},
+  {id:13,name:'모모다인 오픈하우스',category:'비닐하우스카페 · 야외테라스',oneliner:'비닐하우스 안으로 쏟아지는 햇살이 메인 메뉴. 음식은 그다음 얘기.',address:'경기 남양주시 진접읍 양진로684번길 35 1층',hours:'화-금 10:00-19:00 / 토-일 10:00-20:00',closed:'월',parking:'가능',pet:false,tags:['아늑한','우드톤','비닐하우스','야외테라스'],instagramUrl:'https://www.instagram.com/momodine_openhaus',naverMapUrl:'https://map.naver.com/v5/search/모모다인 오픈하우스',lat:37.7056,lng:127.1534,color:'#0f6e56'},
+  {id:14,name:'테이블스라운지 북한강점',category:'대형카페 · 베이커리',oneliner:'강변 드라이브 끝판왕 코스에서 갓 구운 빵 한 조각. 여기서 안 들르면 나중에 후회함.',address:'경기 남양주시 화도읍 북한강로 1694 2-3층',hours:'09:30 - 22:00',closed:'',parking:'가능',pet:false,tags:['대형카페','북한강뷰','테라스','베이커리카페'],instagramUrl:'https://www.instagram.com/tables_lounge',naverMapUrl:'https://map.naver.com/v5/search/테이블스라운지 북한강',lat:37.6067,lng:127.3245,color:'#0f6e56'},
+  {id:15,name:'카페 발랑솔',category:'리버뷰카페 · 야외정원',oneliner:'피크닉 기분으로 가면 갤러리 느낌까지 덤으로. 반려동물 동반도 환영.',address:'경기 남양주시 화도읍 북한강로 1190 1층',hours:'10:30 - 23:00',closed:'',parking:'가능',pet:true,tags:['북한강뷰','피크닉','야외정원','갤러리'],instagramUrl:'https://www.instagram.com/cafe.valensole',naverMapUrl:'https://map.naver.com/v5/search/카페발랑솔',lat:37.6012,lng:127.3123,color:'#0f6e56'},
+  {id:16,name:'베녜',category:'베이커리카페 · 수제도넛',oneliner:'월요일 쉬는 양평 수제 도넛 카페. 파리에서 레시피 가져왔다는 소문 있음.',address:'경기 양평군 양평읍 마유산로 71',hours:'11:00 - 18:00',closed:'월',parking:'가능',pet:false,tags:['수제도넛','유럽풍'],instagramUrl:'https://www.instagram.com/beignet.bakeshop',naverMapUrl:'https://map.naver.com/v5/search/베녜 양평',lat:37.4912,lng:127.5145,color:'#4338ca'},
+  {id:17,name:'카페 오누이',category:'정원카페 · 통창뷰',oneliner:'통창 너머 정원이 그림 같아서 오래 앉아 있게 됨. 수요일은 쉬니까 미리 확인 필수.',address:'경기 양평군 서종면 황순원로 455-1',hours:'10:00 - 19:00',closed:'수',parking:'가능',pet:false,tags:['정원카페','통창뷰','조용한','모던','양평드라이브'],instagramUrl:'https://www.instagram.com/cafe_onui',naverMapUrl:'https://map.naver.com/v5/search/카페오누이 양평',lat:37.5312,lng:127.5178,color:'#4338ca'},
+  {id:18,name:'하우스베이커리',category:'한옥카페 · 테라스',oneliner:'한옥 처마 아래 갓 구운 빵. 이 고즈넉함을 그냥 지나치면 진심으로 후회함.',address:'경기 양평군 서종면 북한강로 684',hours:'월-금 10:30-20:00 / 토-일 10:00-20:00',closed:'',parking:'가능',pet:true,tags:['한옥카페','테라스','고즈넉한'],instagramUrl:'https://www.instagram.com/haus.bakery',naverMapUrl:'https://map.naver.com/v5/search/하우스베이커리 양평',lat:37.5534,lng:127.4678,color:'#4338ca'},
+  {id:19,name:'로우드',category:'온실카페 · 자연광',oneliner:'주말에만 문 여는 온실 카페. 토일 중 하루를 여기 쓸 가치가 있냐고? 당연히 있음.',address:'경기 양평군 강상면 강남로 1604',hours:'토-일 11:00-19:00',closed:'월-금 (공휴일 정상영업)',parking:'가능',pet:false,tags:['온실카페','야외테라스','우드톤','자연광'],instagramUrl:'https://www.instagram.com/raw.wood.space',naverMapUrl:'https://map.naver.com/v5/search/로우드 양평',lat:37.4567,lng:127.5234,color:'#4338ca'},
+  {id:20,name:'하록수림',category:'숲속카페 · 계곡뷰',oneliner:'계곡 소리 들으며 마시는 아이스 아메리카노. 이게 진짜 힐링이지, 다른 건 다 가짜.',address:'경기 양평군 옥천면 용천로219번길 21',hours:'11:00 - 19:00',closed:'수',parking:'가능',pet:true,tags:['숲속','자연친화적','계곡옆','오두막감성'],instagramUrl:'',naverMapUrl:'https://map.naver.com/v5/search/하록수림 양평',lat:37.5012,lng:127.5567,color:'#4338ca'},
+  {id:21,name:'브라운테일커피',category:'강변카페 · 여유로운',oneliner:'강변길 걷다 발견한 것 같은 편안함. 월요일 빼고 매일 와도 질리지 않는 곳.',address:'경기 양평군 양평읍 양근강변길 106 1층',hours:'화 10:00-17:00 / 수-일 10:00-20:00',closed:'월',parking:'공영주차장',pet:true,tags:['편안한','여유로운'],instagramUrl:'https://www.instagram.com/brauntail.coffee',naverMapUrl:'https://map.naver.com/v5/search/브라운테일커피 양평',lat:37.4934,lng:127.4956,color:'#4338ca'},
+  {id:22,name:'루루루',category:'호텔감성카페 · 빈티지',oneliner:'목-일만 문 여는 비밀스러운 양평 카페. 주 4일 영업이라서 더 기대되고 더 설레는 곳.',address:'경기 양평군 개군면 앙덕길69번길 11 1층',hours:'10:00 - 18:00',closed:'월-수',parking:'가능',pet:true,tags:['호텔감성','빈티지','조용한'],instagramUrl:'https://www.instagram.com/lululu_cafe',naverMapUrl:'https://map.naver.com/v5/search/루루루카페 양평',lat:37.4678,lng:127.4789,color:'#4338ca'},
+  {id:23,name:'페이지모먼트',category:'감성카페 · 디저트',oneliner:'화수 쉬는 화이트 우드톤 테라스 카페. 디저트 비주얼에 먼저 치이고, 맛에 또 치임.',address:'경기 양평군 서종면 황순원로 13',hours:'10:00 - 18:00',closed:'화-수',parking:'가능',pet:true,tags:['화이트우드톤','테라스','디저트'],instagramUrl:'https://www.instagram.com/page__moment',naverMapUrl:'https://map.naver.com/v5/search/페이지모먼트 양평',lat:37.5578,lng:127.4678,color:'#4338ca'},
+  {id:24,name:'아프레',category:'브런치카페 · 오픈키친',oneliner:'수요일만 빼고 판교 직장인들의 든든한 브런치 파트너. 오픈 키친 향이 일단 정신 잡아먹음.',address:'경기 성남시 분당구 판교로25번길 18-4 1층',hours:'평일 10:00-20:00 / 주말 10:00-21:00',closed:'수',parking:'가능',pet:false,tags:['브런치','디저트맛집','화이트톤','오픈키친'],instagramUrl:'https://www.instagram.com/appret.kr',naverMapUrl:'https://map.naver.com/v5/search/아프레 판교',lat:37.3967,lng:127.1052,color:'#c2410c'},
+  {id:25,name:'카페 악토버 판교',category:'브런치카페 · 야외테라스',oneliner:'오후 6시에 닫으니까 점심 약속으로 딱. 야외 테라스 자리는 일찍 와야 내 거.',address:'경기 성남시 분당구 동판교로52번길 9 1층',hours:'10:30 - 18:00',closed:'',parking:'공영주차장',pet:true,tags:['브런치','야외테라스','깔끔한','감각적인'],instagramUrl:'https://www.instagram.com/cafeoctober.pg',naverMapUrl:'https://map.naver.com/v5/search/카페악토버 판교',lat:37.3897,lng:127.1134,color:'#c2410c'},
+  {id:26,name:'트리즈',category:'대형카페 · 숲뷰',oneliner:'청계산 숲뷰가 3개 층 전체에 꽉 참. 반려동물 OK, 루프탑 있음, 성남 대형카페 끝판왕.',address:'경기 성남시 수정구 금토로 182-1 1-3층',hours:'월-금 10:00-18:00 / 토-일 10:00-18:30',closed:'',parking:'가능',pet:true,tags:['대형카페','숲뷰','모던심플','테라스정원','루프탑'],instagramUrl:'https://www.instagram.com/cafe__treez',naverMapUrl:'https://map.naver.com/v5/search/트리즈카페 성남',lat:37.4012,lng:127.1234,color:'#c2410c'},
+  {id:27,name:'모쓰',category:'대형카페 · 율동공원',oneliner:'율동공원 옆이라서 산책 후 여기 오는 게 공식 코스임. 일요일 쉬니까 주의.',address:'경기 성남시 분당구 새마을로 257 1층',hours:'09:00 - 21:00',closed:'일',parking:'가능',pet:false,tags:['대형카페','율동공원','브런치','야외테라스'],instagramUrl:'https://www.instagram.com/mossismosss',naverMapUrl:'https://map.naver.com/v5/search/모쓰카페 분당',lat:37.3589,lng:127.1123,color:'#c2410c'},
+  {id:28,name:'공원스크립트',category:'대형카페 · 청음실',oneliner:'청음실 있는 카페가 용인에 있다고? 음악 듣고 커피 마시고, 이게 진짜 취향 맞춤.',address:'경기도 용인시 수지구 이종무로 80 1-2층',hours:'11:00 - 21:00',closed:'',parking:'가능',pet:false,tags:['청음실','감각적인 인테리어','대형카페','작업하기좋은','테라스'],instagramUrl:'https://www.instagram.com/gongonescript',naverMapUrl:'https://map.naver.com/v5/search/공원스크립트 용인',lat:37.3218,lng:127.0934,color:'#7c3aed'},
+  {id:29,name:'아이소',category:'대형카페 · 미니멀디자인',oneliner:'논밭 한가운데 갑자기 등장하는 미니멀 건축물. 내가 여기 맞나 싶다가도 커피 시키면 납득됨.',address:'경기 용인시 처인구 양지면 은이로 72',hours:'10:00 - 20:30',closed:'',parking:'가능',pet:false,tags:['대형카페','야외테라스','미니멀디자인','드립커피'],instagramUrl:'https://www.instagram.com/aiso_official',naverMapUrl:'https://map.naver.com/v5/search/아이소카페 용인',lat:37.2345,lng:127.1523,color:'#7c3aed'},
+  {id:30,name:'페러렐',category:'갤러리카페 · 논밭뷰',oneliner:'논밭 뷰 갤러리 카페. 이게 용인인지 해외인지 헷갈리게 만드는 공간감이 포인트.',address:'경기 용인시 처인구 모현읍 오산로 54',hours:'10:00 - 21:00',closed:'',parking:'가능',pet:false,tags:['모던건축물','대형통창','논밭뷰','갤러리느낌'],instagramUrl:'',naverMapUrl:'https://map.naver.com/v5/search/페러렐카페 용인',lat:37.3312,lng:127.1867,color:'#7c3aed'},
+  {id:31,name:'논 콤팩트',category:'대형카페 · 미드센추리',oneliner:'화수목 쉬는 용인 대형카페. 영업일 맞춰 가면 보상받는 기분. 브런치도 디저트도 퀄 높음.',address:'경기 용인시 처인구 모현읍 갈월로 64-4 1층',hours:'10:00 - 20:00',closed:'화수목',parking:'가능',pet:true,tags:['대형카페','미드센추리모던','디저트맛집','브런치'],instagramUrl:'https://www.instagram.com/non.compact',naverMapUrl:'https://map.naver.com/v5/search/논콤팩트 용인',lat:37.3345,lng:127.1789,color:'#7c3aed'},
+  {id:32,name:'마지모우',category:'복합문화공간 · 모로코감성',oneliner:'모로코에서 영감 받은 인테리어가 수지에 실제로 있음. 브런치 퀄리티도 비주얼만큼 진심.',address:'경기 용인시 수지구 신봉1로 401 1-2층',hours:'09:00 - 21:00',closed:'',parking:'가능',pet:false,tags:['복합문화공간','브런치','대형카페','모로코감성'],instagramUrl:'https://www.instagram.com/mazimou.official',naverMapUrl:'https://map.naver.com/v5/search/마지모우 용인',lat:37.3123,lng:127.0578,color:'#7c3aed'},
+  {id:33,name:'수연목서',category:'북카페 · 여유로운',oneliner:'월화 쉬는 여주 북카페. 완벽한 침묵, 책, 커피. 이 세 가지만 있으면 하루가 충분함.',address:'경기 여주시 산북면 주어로 58',hours:'수-금 10:30-18:00 / 토 10:30-20:00 / 일 10:30-19:00',closed:'월, 화',parking:'가능',pet:false,tags:['북카페','조용한','여유로운'],instagramUrl:'https://www.instagram.com/suyonmokseo',naverMapUrl:'https://map.naver.com/v5/search/수연목서',lat:37.3456,lng:127.6578,color:'#b45309'},
+  {id:34,name:'티하우스에덴',category:'가든카페 · 유럽식정원',oneliner:'이천에 이런 유럽식 정원이? 들어서는 순간 이천인지 유럽인지 방향감각 상실.',address:'경기 이천시 마장면 서이천로 449-79',hours:'09:00 - 19:00',closed:'',parking:'가능',pet:false,tags:['가든카페','유럽식정원','초록가득한'],instagramUrl:'https://www.instagram.com/tea_house_eden',naverMapUrl:'https://map.naver.com/v5/search/티하우스에덴 이천',lat:37.2734,lng:127.4523,color:'#b45309'},
+  {id:35,name:'노프트',category:'24시카페 · 대형',oneliner:'새벽 3시에도 문 열림. 광주 24시 카페라서 야행성 카공족 성지. 365일 쉬는 날 없음.',address:'경기 광주시 새말길 280-59',hours:'00:00 - 24:00',closed:'연중무휴',parking:'가능',pet:true,tags:['24시연중무휴','대형카페','브런치','작업하기좋은'],instagramUrl:'https://www.instagram.com/knoft_24h',naverMapUrl:'https://map.naver.com/v5/search/노프트카페 광주',lat:37.4234,lng:127.2456,color:'#b45309'},
+  {id:36,name:'카페소요 경기광주',category:'감성카페 · 세련된',oneliner:'소요(逍遙)란 여기서 하는 것. 광주에서 발견한 세련된 쉼표, 반려동물도 환영.',address:'경기 광주시 순암로 236-18 1-3층',hours:'11:00 - 22:00',closed:'',parking:'가능',pet:true,tags:['세련된'],instagramUrl:'https://www.instagram.com/cafe_soyo',naverMapUrl:'https://map.naver.com/v5/search/카페소요 광주',lat:37.4123,lng:127.2345,color:'#b45309'},
+  {id:37,name:'아나키아',category:'복합문화공간 · 라이브공연',oneliner:'카페야 호텔이야? 의정부 최대 복합문화공간, 라이브 공연에 레스토랑까지. 스케일이 다름.',address:'경기 의정부시 잔돌길 22',hours:'카페 10:00-22:00 / 레스토랑 10:30-21:00',closed:'',parking:'가능',pet:false,tags:['초대형카페','호텔식인테리어','라이브공연'],instagramUrl:'https://www.instagram.com/anarkh.official',naverMapUrl:'https://map.naver.com/v5/search/아나키아 의정부',lat:37.7234,lng:127.0456,color:'#b45309'},
+  {id:38,name:'몽브레뉴 가평본점',category:'대형카페 · 야외정원',oneliner:'가평 드라이브 핵심 코스. 드넓은 정원에서 마시는 커피 한 잔이 여행의 완성.',address:'경기 가평군 설악면 신천중앙로 76-136',hours:'월-금 10:00-19:30 / 토-일 10:00-20:00',closed:'화',parking:'가능',pet:false,tags:['대형카페','야외정원'],instagramUrl:'',naverMapUrl:'https://map.naver.com/v5/search/몽브레뉴 가평',lat:37.7123,lng:127.5234,color:'#b45309'},
+  {id:39,name:'도심다원',category:'티하우스 · 하동녹차밭',oneliner:'녹차밭 사이 티하우스에서 하동 차 한 잔. 초록이 눈에 가득 차는 순간, 힐링 인증.',address:'경남 하동군 화개면 신촌도심길 43-22',hours:'10:00 - 17:00',closed:'',parking:'가능',pet:false,tags:['하동녹차밭','인생샷스팟','티하우스'],instagramUrl:'',naverMapUrl:'https://map.naver.com/v5/search/도심다원 하동',lat:35.0923,lng:127.6756,color:'#be185d'},
+  {id:40,name:'로제드파리',category:'유럽감성카페 · 황리단길',oneliner:'황리단길 끝에 파리가 있음. 디저트 비주얼이 진심이라 사진 먼저 찍게 되는 건 당연.',address:'경북 경주시 사정로57번길 26',hours:'월-목 12:00-21:00 / 금-일 12:00-22:00',closed:'',parking:'공영주차장',pet:true,tags:['유럽감성','비주얼디저트','황리단길'],instagramUrl:'https://www.instagram.com/rose_de__paris',naverMapUrl:'https://map.naver.com/v5/search/로제드파리 경주',lat:35.8378,lng:129.2098,color:'#be185d'},
+  {id:41,name:'아우트로커피',category:'대형카페 · 통창뷰',oneliner:'청주 대형카페의 새 기준. 자연 속 통창뷰 앞에 앉으면 스마트폰 잠시 잊게 됨.',address:'충북 청주시 흥덕구 강서로 125',hours:'11:00 - 22:00',closed:'',parking:'가능',pet:false,tags:['대형카페','자연친화적','통창뷰'],instagramUrl:'https://www.instagram.com/outro_coffee',naverMapUrl:'https://map.naver.com/v5/search/아우트로커피 청주',lat:36.6289,lng:127.4234,color:'#be185d'},
+  {id:42,name:'슈슈모아',category:'루프탑카페 · 데이트코스',oneliner:'오전 9시부터 밤 11시까지, 포항 루프탑에서 브런치부터 야경까지 한 번에.',address:'경북 포항시 북구 우창로 81',hours:'09:00 - 23:00',closed:'',parking:'가능',pet:false,tags:['브런치','루프탑','테라스'],instagramUrl:'https://www.instagram.com/chouchoumoi_cafe',naverMapUrl:'https://map.naver.com/v5/search/슈슈모아 포항',lat:36.0234,lng:129.3456,color:'#be185d'},
+  {id:43,name:'주변인 김파랑',category:'에스프레소바 · 미니멀',oneliner:'천진해변 옆 오전 8시 에스프레소바. 아는 사람만 아는 곳이었는데 이제 알아버렸음.',address:'강원 고성군 토성면 천진주택길 3 1층',hours:'08:00 - 17:00',closed:'화, 수',parking:'가능',pet:true,tags:['에스프레소바','미니멀리즘','조용한'],instagramUrl:'https://www.instagram.com/033.kimparang',naverMapUrl:'https://map.naver.com/v5/search/주변인김파랑 고성',lat:38.2234,lng:128.5678,color:'#be185d'},
+  {id:44,name:'테라로사 경포호수점',category:'북카페 · 경포호수뷰',oneliner:'경포호수 뷰 통째로 담은 서가. 책, 커피, 호수가 한 프레임. 강릉 카페 투어 필수 코스.',address:'강원 강릉시 난설헌로 145',hours:'09:00 - 21:00',closed:'',parking:'가능',pet:false,tags:['북카페','경포호수뷰','건축미','핸드드립'],instagramUrl:'https://www.instagram.com/terarosacoffee',naverMapUrl:'https://map.naver.com/v5/search/테라로사 경포',lat:37.7934,lng:128.8967,color:'#be185d'}
 ];
 
-/* ═══════════════════════════════════
-   요일/시간 파싱
-   ═══════════════════════════════════ */
-const DAY_KO  = ['일','월','화','수','목','금','토'];
-const DAY_ENG = ['sun','mon','tue','wed','thu','fri','sat'];
+/* ══════════════════════════════════════
+   SVG 아이콘
+   ══════════════════════════════════════ */
+const ICONS = {
+  mapPin:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>`,
+  clock:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+  parking:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 17V7h4a3 3 0 010 6H9"/></svg>`,
+  paw:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 015 5v3.5a3.5 3.5 0 01-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 017 10z"/></svg>`,
+  chevron:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`,
+  instagram:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>`,
+  navigate:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>`,
+  share:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`,
+  link:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>`,
+};
 
-// 요일 문자열 → 0~6 인덱스 배열
-function parseDayRange(str) {
-  str = str.trim();
-  // 범위: 월-금, 화-토 등
-  const rangeM = str.match(/^([가-힣])-([가-힣])$/);
-  if (rangeM) {
-    const s = DAY_KO.indexOf(rangeM[1]);
-    const e = DAY_KO.indexOf(rangeM[2]);
-    if (s !== -1 && e !== -1) {
-      const days = [];
-      if (s <= e) { for (let i=s;i<=e;i++) days.push(i); }
-      else { for (let i=s;i<7;i++) days.push(i); for (let i=0;i<=e;i++) days.push(i); }
-      return days;
+/* ══════════════════════════════════════
+   영업시간 파싱
+   ══════════════════════════════════════ */
+const DAY_KO = ['일','월','화','수','목','금','토'];
+function parseDayRange(s){
+  s=s.trim();
+  const rm=s.match(/^([가-힣])-([가-힣])$/);
+  if(rm){const a=DAY_KO.indexOf(rm[1]),b=DAY_KO.indexOf(rm[2]);if(a!==-1&&b!==-1){const d=[];if(a<=b){for(let i=a;i<=b;i++)d.push(i);}else{for(let i=a;i<7;i++)d.push(i);for(let i=0;i<=b;i++)d.push(i);}return d;}}
+  if(s==='평일')return[1,2,3,4,5];
+  if(s==='주말')return[0,6];
+  const i=DAY_KO.indexOf(s);return i!==-1?[i]:[];
+}
+function parseSegments(h){
+  if(!h)return[];
+  return h.split(/\s*\/\s*/).map(p=>{
+    p=p.trim();
+    const m=p.match(/^([가-힣\/\-\s]+?)\s+(\d{1,2}:\d{2}\s*[-~]\s*\d{1,2}:\d{2})$/);
+    if(m){
+      const ds=m[1].trim();let days=[];
+      if(ds.includes('/'))days=ds.split('/').flatMap(x=>parseDayRange(x));
+      else days=parseDayRange(ds);
+      return{days,dayStr:ds,time:m[2].replace(/\s/g,'')};
     }
-  }
-  // 평일/주말
-  if (str === '평일') return [1,2,3,4,5];
-  if (str === '주말') return [0,6];
-  // 단일 요일
-  const idx = DAY_KO.indexOf(str);
-  if (idx !== -1) return [idx];
-  return [];
+    const tm=p.match(/(\d{1,2}:\d{2}\s*[-~]\s*\d{1,2}:\d{2})/);
+    return tm?{days:[0,1,2,3,4,5,6],dayStr:'매일',time:tm[1].replace(/\s/g,'')}:null;
+  }).filter(Boolean);
+}
+function getTodaySeg(h){const t=new Date().getDay();return parseSegments(h).find(s=>s.days.includes(t))||null;}
+function getStatus(h,c){
+  const now=new Date(),dow=DAY_KO[now.getDay()],cur=now.getHours()+now.getMinutes()/60;
+  const cd=(c||'').replace(/\s/g,'').split(/[,·\/]+/).map(d=>d.trim()).filter(Boolean);
+  if(cd.some(d=>d===dow))return{label:'휴무',cls:'sp-off',dot:'dot-sm-off',textCls:'hs-off',closing:''};
+  const seg=getTodaySeg(h);
+  if(!seg)return{label:'영업 중',cls:'sp-open',dot:'dot-sm-open',textCls:'hs-open',closing:''};
+  const m=seg.time.match(/(\d{1,2}):(\d{2})[-~](\d{1,2}):(\d{2})/);
+  if(!m)return{label:'영업 중',cls:'sp-open',dot:'dot-sm-open',textCls:'hs-open',closing:''};
+  let op=+m[1]+ +m[2]/60,cl=+m[3]+ +m[4]/60;if(cl<op)cl+=24;
+  if(cur<op)return{label:'영업 전',cls:'sp-off',dot:'dot-sm-off',textCls:'hs-off',closing:`${m[1]}:${m[2]}에 영업 시작`};
+  if(cur<cl)return{label:'영업 중',cls:'sp-open',dot:'dot-sm-open',textCls:'hs-open',closing:`${m[3]}:${m[4]}에 영업 종료`};
+  return{label:'영업 종료',cls:'sp-closed',dot:'dot-sm-closed',textCls:'hs-closed',closing:''};
 }
 
-// "월/화/목/토" → 인덱스 배열
-function parseSlashDays(str) {
-  return str.split('/').flatMap(s => parseDayRange(s.trim())).filter(x => x !== undefined && x !== -1);
-}
+/* ══════════════════════════════════════
+   패널 렌더
+   ══════════════════════════════════════ */
+let activeId=1;
 
-// hours 문자열을 세그먼트 배열로 파싱
-// 반환: [{days:[0,1,...], dayStr:"월-금", time:"10:00-20:00"}, ...]
-function parseSegments(hoursStr) {
-  if (!hoursStr) return [];
-  const parts = hoursStr.split(/\s*\/\s*/);
-  const segs = [];
-  parts.forEach(part => {
-    part = part.trim();
-    // "요일 시간" 패턴
-    const m = part.match(/^([가-힣\/\-\s]+?)\s+(\d{1,2}:\d{2}\s*[-~]\s*\d{1,2}:\d{2})$/);
-    if (m) {
-      const dayStr = m[1].trim();
-      const time = m[2].replace(/\s/g,'');
-      let days = [];
-      if (dayStr.includes('/')) days = parseSlashDays(dayStr);
-      else days = parseDayRange(dayStr);
-      segs.push({days, dayStr, time});
-    } else {
-      // 요일 없이 시간만 있는 경우 → 매일
-      const tm = part.match(/(\d{1,2}:\d{2}\s*[-~]\s*\d{1,2}:\d{2})/);
-      if (tm) segs.push({days:[0,1,2,3,4,5,6], dayStr:'매일', time:tm[1].replace(/\s/g,'')});
-    }
-  });
-  return segs;
-}
+function updatePanel(cafe){
+  const st=getStatus(cafe.hours,cafe.closed);
+  const imgs=cafeImgs(cafe);
+  const segs=parseSegments(cafe.hours);
+  const todayIdx=new Date().getDay();
+  const hasMulti=segs.length>1||!!cafe.closed;
 
-// 오늘의 영업시간 세그먼트 찾기
-function getTodaySegment(hoursStr) {
-  const todayIdx = new Date().getDay();
-  const segs = parseSegments(hoursStr);
-  return segs.find(s => s.days.includes(todayIdx)) || null;
-}
+  // 영업시간 상세 행
+  let expRows=segs.map(s=>`<div class="hours-exp-row${s.days.includes(todayIdx)?' her-today':''}"><span class="her-day">${s.dayStr}</span><span class="her-time">${s.time}</span></div>`).join('');
+  if(cafe.closed){expRows+=`<div class="hours-exp-row her-closed"><span class="her-day">${cafe.closed} 정기휴무</span><span class="her-time"></span></div>`;}
 
-// 영업 상태 계산
-function getStatus(hoursStr, closed) {
-  const now = new Date();
-  const dow = DAY_KO[now.getDay()];
-  const cur = now.getHours() + now.getMinutes()/60;
-  const closedStr = (closed||'').replace(/\s/g,'');
-  // 휴무일
-  const closedDays = closedStr.split(/[,·\/]+/).map(d=>d.trim()).filter(Boolean);
-  if (closedDays.some(d => d===dow))
-    return {label:'휴무', cls:'s-off', textCls:'s-off-text', closingAt:''};
-  // 오늘 세그먼트
-  const seg = getTodaySegment(hoursStr);
-  if (!seg) return {label:'영업 중', cls:'s-open', textCls:'s-open-text', closingAt:''};
-  const m = seg.time.match(/(\d{1,2}):(\d{2})[-~](\d{1,2}):(\d{2})/);
-  if (!m) return {label:'영업 중', cls:'s-open', textCls:'s-open-text', closingAt:''};
-  let op = +m[1]+ +m[2]/60, cl = +m[3]+ +m[4]/60;
-  if (cl < op) cl += 24;
-  if (cur < op) return {label:'영업 전', cls:'s-off', textCls:'s-off-text', closingAt:`${m[1]}:${m[2]}에 영업 시작`};
-  if (cur < cl) return {label:'영업 중', cls:'s-open', textCls:'s-open-text', closingAt:`${m[3]}:${m[4]}에 영업 종료`};
-  return {label:'영업 종료', cls:'s-closed', textCls:'s-closed-text', closingAt:''};
-}
+  const todaySeg=getTodaySeg(cafe.hours);
+  const todayTimeStr=todaySeg?todaySeg.time:(segs[0]?segs[0].time:'');
+  const hoursToggle=hasMulti?`<div class="hours-chevron" id="hchev" style="width:18px;height:18px;cursor:pointer;" onclick="toggleHours()">${ICONS.chevron}</div>`:'';
+  const hoursExp=hasMulti?`<div class="hours-expanded" id="hexp">${expRows}</div>`:'';
 
-/* ═══════════════════════════════════
-   영업시간 HTML 생성
-   ═══════════════════════════════════ */
-function buildHoursHTML(cafe, uid) {
-  const st = getStatus(cafe.hours, cafe.closed);
-  const segs = parseSegments(cafe.hours);
-  const todayIdx = new Date().getDay();
-  const hasMultiple = segs.length > 1;
-  const hasClosed = cafe.closed && cafe.closed.trim();
+  // 어메니티 칩
+  let chips='';
+  if(cafe.parking)chips+=`<div class="amenity-chip">${ICONS.parking}${cafe.parking}</div>`;
+  if(cafe.pet)chips+=`<div class="amenity-chip">${ICONS.paw}반려동물 동반 가능</div>`;
 
-  // 요일별 상세 행
-  let detailRows = '';
-  segs.forEach(seg => {
-    const isToday = seg.days.includes(todayIdx);
-    detailRows += `<div class="hours-detail-row${isToday?' hd-today':''}">
-      <span class="hd-day">${seg.dayStr}</span>
-      <span class="hd-time">${seg.time}</span>
-    </div>`;
-  });
-  if (hasClosed) {
-    detailRows += `<div class="hours-detail-row hd-closed">
-      <span class="hd-day">${cafe.closed} 정기휴무</span>
-      <span class="hd-time"></span>
-    </div>`;
-  }
-
-  const toggleBtn = hasMultiple || hasClosed
-    ? `<button class="hours-toggle" id="htoggle-${uid}" onclick="toggleHours('${uid}')">▾</button>` : '';
-  const detailDiv = (hasMultiple || hasClosed)
-    ? `<div class="hours-detail" id="hdetail-${uid}">${detailRows}</div>` : '';
-
-  // 오늘 요약 텍스트
-  const seg0 = getTodaySegment(cafe.hours);
-  let todayTimeStr = '';
-  if (seg0) todayTimeStr = seg0.time;
-  else if (segs.length === 1) todayTimeStr = segs[0].time;
-
-  const closingText = st.closingAt ? ` · <span style="color:#78716c;font-size:12px;font-weight:400;">${st.closingAt}</span>` : '';
-
-  return `<div class="hours-row">
-    <span class="detail-icon">🕐</span>
-    <div class="hours-summary">
-      <div class="hours-top">
-        <span class="hours-status-text ${st.textCls}">${st.label}${closingText}</span>
-        ${toggleBtn}
+  document.getElementById('cafeContent').innerHTML=`
+    <div class="hero-wrap">
+      <img class="hero-img" src="${imgs.hero}" alt="${cafe.name}" loading="lazy" onerror="this.style.background='#f3f4f6';this.style.display='none'"/>
+      <button class="hero-fav" id="favBtn" onclick="toggleFav(${cafe.id})">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+      </button>
+      <div class="thumbs-row">
+        <img class="thumb-img" src="${imgs.t1}" alt="" loading="lazy" onerror="this.style.display='none'"/>
+        <img class="thumb-img" src="${imgs.t2}" alt="" loading="lazy" onerror="this.style.display='none'"/>
+        <img class="thumb-img" src="${imgs.t3}" alt="" loading="lazy" onerror="this.style.display='none'"/>
       </div>
-      ${todayTimeStr ? `<div style="font-size:13px;color:#78716c;">${DAY_KO[todayIdx]}요일 &nbsp;${todayTimeStr}</div>` : ''}
-      ${detailDiv}
     </div>
-  </div>`;
-}
 
-function toggleHours(uid) {
-  const detail = document.getElementById('hdetail-'+uid);
-  const btn = document.getElementById('htoggle-'+uid);
-  if (!detail) return;
-  const isOpen = detail.classList.toggle('open');
-  btn.classList.toggle('open', isOpen);
-}
-
-/* ═══════════════════════════════════
-   패널 업데이트
-   ═══════════════════════════════════ */
-let activeId = 1;
-let shareMenuOpen = false;
-
-function updatePanel(cafe) {
-  const tagsHTML = cafe.tags.map(t=>`<span class="tag">${t}</span>`).join('');
-  const pillsHTML = [
-    cafe.parking ? `<div class="pill">🅿️ ${cafe.parking}</div>` : '',
-    cafe.pet     ? `<div class="pill">🐾 반려동물 가능</div>` : ''
-  ].join('');
-  const igHidden = !cafe.instagramUrl ? 'btn-hidden' : '';
-  const hoursHTML = buildHoursHTML(cafe, 'main');
-  const directionsUrl = `https://map.naver.com/v5/directions/-/${cafe.lng},${cafe.lat},${encodeURIComponent(cafe.name)}/-/walk`;
-
-  document.getElementById('cafeInfo').innerHTML = `
-    <div class="gallery">
-      <div class="gallery-main"><span style="font-size:48px;">☕</span></div>
+    <div class="info-top">
+      <div class="name-row">
+        <div class="cafe-name">${cafe.name}</div>
+        <div class="status-pill ${st.cls}"><span class="status-dot-sm ${st.dot}"></span>${st.label}</div>
+      </div>
+      <div class="cafe-subtitle">${cafe.category}</div>
+      ${cafe.oneliner?`<div class="cafe-oneliner">${cafe.oneliner}</div>`:''}
+      <div class="tags-row">${cafe.tags.map(t=>`<span class="tag-badge">${t}</span>`).join('')}</div>
     </div>
-    <div class="cafe-name">${cafe.name}</div>
-    <div class="cafe-category">${cafe.category}</div>
-    <div class="tags">${tagsHTML}</div>
 
-    ${hoursHTML}
+    <div class="divider"></div>
 
-    <div class="detail-row" style="margin-top:4px;">
-      <span class="detail-icon">📍</span>
-      <span class="detail-label">주소</span>
-      <span class="detail-value">${cafe.address}</span>
+    <div class="detail-list">
+      <div class="detail-item">
+        <div class="d-icon" style="color:#3b82f6">${ICONS.clock}</div>
+        <div class="d-body">
+          <div class="d-label">영업시간</div>
+          <div class="hours-header${hasMulti?' cursor-pointer':''}" onclick="toggleHours()" style="${hasMulti?'cursor:pointer':''}">
+            <div style="flex:1;">
+              ${todayTimeStr
+                ?`<div class="d-value bold" style="font-size:14px;">${DAY_KO[todayIdx]}요일 · ${todayTimeStr}</div>`
+                :`<div class="d-value" style="color:#9ca3af;">정보 없음</div>`}
+            </div>
+            ${hoursToggle}
+          </div>
+          ${hoursExp}
+        </div>
+      </div>
+
+      <div class="detail-item">
+        <div class="d-icon" style="color:#ef4444">${ICONS.mapPin}</div>
+        <div class="d-body">
+          <div class="d-label">주소</div>
+          <div class="d-value">${cafe.address}</div>
+        </div>
+      </div>
+
+      ${chips?`<div class="detail-item"><div class="d-icon" style="opacity:0"></div><div class="amenity-row">${chips}</div></div>`:''}
     </div>
-    <div class="amenity-pills">${pillsHTML}</div>
+  `;
 
+  // 액션바
+  const igHidden=!cafe.instagramUrl?'btn-hidden':'';
+  const directionsUrl=`https://map.naver.com/v5/directions/-/${cafe.lng},${cafe.lat},${encodeURIComponent(cafe.name)}/-/walk`;
+  document.getElementById('actionBar').innerHTML=`
     <div class="action-btns">
-      <a href="${cafe.instagramUrl}" target="_blank" rel="noopener noreferrer" class="action-btn ${igHidden}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
-        인스타
+      <a href="${cafe.instagramUrl}" target="_blank" rel="noopener noreferrer" class="act-btn act-btn-outline ${igHidden}">
+        ${ICONS.instagram}인스타
       </a>
-      <button class="action-btn btn-naver" onclick="window.open('${directionsUrl}','_blank','noopener,noreferrer')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
-        길찾기
+      <button class="act-btn act-btn-primary" onclick="window.open('${cafe.naverMapUrl}','_blank','noopener,noreferrer')">
+        ${ICONS.navigate}네이버 지도
       </button>
       <div class="share-wrap">
-        <button class="share-trigger" onclick="toggleShareMenu(event)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-          공유
+        <button class="share-btn" onclick="toggleShareMenu(event)">
+          ${ICONS.share}공유
         </button>
         <div class="share-menu" id="shareMenu">
-          <button class="share-menu-item" onclick="shareKakao(event,'${encodeURIComponent(cafe.name)}','${encodeURIComponent(cafe.address)}')">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="#FEE500"><path d="M12 3C6.48 3 2 6.69 2 11.25c0 2.88 1.77 5.42 4.45 6.96L5.5 21l3.69-1.96A11.4 11.4 0 0012 19.5c5.52 0 10-3.69 10-8.25S17.52 3 12 3z"/></svg>
+          <button class="share-item" onclick="shareKakao(event,'${encodeURIComponent(cafe.name)}')">
+            <svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#FEE500"/><path d="M12 7c-3.31 0-6 2.01-6 4.5 0 1.58 1.04 2.97 2.62 3.77-.1.38-.64 2.36-.67 2.56 0 0-.01.08.04.11s.1.01.15-.02c.2-.14 2.41-1.6 2.8-1.87.35.05.7.07 1.06.07 3.31 0 6-2.01 6-4.5S15.31 7 12 7z" fill="#391B1B"/></svg>
             카카오톡으로 공유
           </button>
-          <button class="share-menu-item" onclick="copyLink(event)">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
-            링크 복사
+          <button class="share-item" onclick="copyLink(event)">
+            ${ICONS.link}링크 복사
           </button>
         </div>
       </div>
@@ -390,129 +386,191 @@ function updatePanel(cafe) {
   `;
 }
 
-/* ═══════════════════════════════════
-   공유 기능
-   ═══════════════════════════════════ */
-function toggleShareMenu(e) {
-  e.stopPropagation();
-  const menu = document.getElementById('shareMenu');
-  menu.classList.toggle('open');
+/* ══════════════════════════════════════
+   인터랙션
+   ══════════════════════════════════════ */
+const favSet=new Set();
+function toggleFav(id){
+  const btn=document.getElementById('favBtn');if(!btn)return;
+  if(favSet.has(id)){favSet.delete(id);btn.classList.remove('on');}
+  else{favSet.add(id);btn.classList.add('on');}
 }
-document.addEventListener('click', () => {
-  const menu = document.getElementById('shareMenu');
-  if (menu) menu.classList.remove('open');
+function toggleHours(){
+  const exp=document.getElementById('hexp');
+  const chev=document.getElementById('hchev');
+  if(!exp)return;
+  exp.classList.toggle('open');
+  chev.classList.toggle('open');
+}
+function toggleShareMenu(e){
+  e.stopPropagation();
+  document.getElementById('shareMenu').classList.toggle('open');
+}
+document.addEventListener('click',()=>{
+  const m=document.getElementById('shareMenu');if(m)m.classList.remove('open');
 });
+const KAKAO_JS_KEY='737af0232c13ea6433ed2a50d31d7359'; // ← Kakao Developers에서 발급받은 JavaScript 키 입력
+let kakaoReady=false;
+function initKakao(){
+  try{
+    if(window.Kakao&&!window.Kakao.isInitialized()){
+      window.Kakao.init(KAKAO_JS_KEY);
+      kakaoReady=true;
+    }
+  }catch(err){kakaoReady=false;}
+}
+window.addEventListener('load',initKakao);
 
-function shareKakao(e, name, addr) {
+function shareKakao(e,name){
   e.stopPropagation();
   document.getElementById('shareMenu').classList.remove('open');
-  const url = window.location.href;
-  // 카카오 공유: 모바일은 딥링크, 데스크탑은 Web Share API 시도
-  if (navigator.share) {
-    navigator.share({ title: decodeURIComponent(name), text: decodeURIComponent(addr), url });
+  const cafeName=decodeURIComponent(name);
+  const url=window.location.href;
+  // 1순위: Kakao Link API (앱키 입력 시 활성화)
+  if(kakaoReady&&window.Kakao&&window.Kakao.isInitialized()){
+    try{
+      window.Kakao.Link.sendDefault({
+        objectType:'feed',
+        content:{
+          title:cafeName,
+          description:'카페 지도에서 발견한 숨은 카페 ☕',
+          imageUrl:'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=800&q=80',
+          link:{mobileWebUrl:url,webUrl:url}
+        },
+        buttons:[{title:'카페 보러가기',link:{mobileWebUrl:url,webUrl:url}}]
+      });
+      return;
+    }catch(err){}
+  }
+  // 2순위: Web Share API (모바일 네이티브 공유 시트)
+  if(navigator.share){
+    navigator.share({title:cafeName+' | 카페 지도',text:cafeName+' — 카페 지도에서 발견한 감성 카페',url}).catch(()=>{});
+    return;
+  }
+  // 3순위: 카카오톡 딥링크 → 실패 시 클립보드 복사
+  window.location.href=`kakaotalk://msg/send?text=${encodeURIComponent(cafeName+'\n'+url)}`;
+  setTimeout(()=>{
+    if(!document.hidden){
+      navigator.clipboard.writeText(url)
+        .then(()=>showToast('카카오톡 앱이 없어요. 링크를 복사했어요 ✓'))
+        .catch(()=>{});
+    }
+  },1500);
+}
+function copyLink(e){
+  e.stopPropagation();
+  document.getElementById('shareMenu').classList.remove('open');
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(window.location.href)
+      .then(()=>showToast('링크가 복사되었어요 ✓'))
+      .catch(()=>showToast('복사에 실패했어요'));
   } else {
-    // 카카오톡 모바일 딥링크
-    const kakaoUrl = `kakaotalk://msg/send?text=${encodeURIComponent(decodeURIComponent(name) + '\n' + url)}`;
-    window.location.href = kakaoUrl;
-    // 딥링크 실패 시 2초 후 링크 복사
-    setTimeout(() => {
-      if (!document.hidden) {
-        navigator.clipboard.writeText(url).then(() => showToast('링크가 복사되었어요'));
-      }
-    }, 1500);
+    // 구형 브라우저 fallback
+    const ta=document.createElement('textarea');
+    ta.value=window.location.href;
+    document.body.appendChild(ta);ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('링크가 복사되었어요 ✓');
   }
 }
-
-function copyLink(e) {
-  e.stopPropagation();
-  document.getElementById('shareMenu').classList.remove('open');
-  navigator.clipboard.writeText(window.location.href)
-    .then(() => showToast('링크가 복사되었어요 ✓'))
-    .catch(() => showToast('복사에 실패했어요'));
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
 }
 
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2500);
-}
-
-/* ═══════════════════════════════════
+/* ══════════════════════════════════════
    지도
-   ═══════════════════════════════════ */
-let map = null;
-const markers = {};
+   ══════════════════════════════════════ */
+let map=null;const markers={};
 
-function onNaverLoadError() {
-  document.getElementById('auth-notice').style.display = 'block';
-}
+function onNaverLoadError(){document.getElementById('auth-notice').style.display='block';}
 
-function initMap() {
-  if (typeof naver === 'undefined') { onNaverLoadError(); return; }
-  map = new naver.maps.Map('map', {
-    center: new naver.maps.LatLng(37.50, 127.10),
-    zoom: 10, zoomControl: false
-  });
-  new MutationObserver(() => {
-    document.getElementById('map').querySelectorAll('div').forEach(el => {
-      if (el.textContent.includes('인증이 실패') || el.textContent.includes('ncpClientId'))
-        el.style.display = 'none';
+function initMap(){
+  if(typeof naver==='undefined'){onNaverLoadError();return;}
+  map=new naver.maps.Map('map',{center:new naver.maps.LatLng(37.50,127.10),zoom:10,zoomControl:false});
+  new MutationObserver(()=>{
+    document.getElementById('map').querySelectorAll('div').forEach(el=>{
+      if(el.textContent.includes('인증이 실패')||el.textContent.includes('ncpClientId'))el.style.display='none';
     });
-  }).observe(document.getElementById('map'), {childList:true, subtree:true});
-
-  CAFES.forEach(cafe => {
-    const marker = new naver.maps.Marker({
-      position: new naver.maps.LatLng(cafe.lat, cafe.lng),
-      map, title: cafe.name,
-      icon: makeNaverIcon(cafe, cafe.id === activeId),
-      zIndex: cafe.id === activeId ? 100 : 1
-    });
-    naver.maps.Event.addListener(marker, 'click', () => selectCafe(cafe.id));
-    markers[cafe.id] = marker;
+  }).observe(document.getElementById('map'),{childList:true,subtree:true});
+  CAFES.forEach(cafe=>{
+    const m=new naver.maps.Marker({position:new naver.maps.LatLng(cafe.lat,cafe.lng),map,title:cafe.name,icon:makeIcon(cafe,cafe.id===activeId),zIndex:cafe.id===activeId?100:1});
+    naver.maps.Event.addListener(m,'click',()=>selectCafe(cafe.id));
+    markers[cafe.id]=m;
   });
 }
-
-function makeNaverIcon(cafe, isActive) {
-  const size = isActive ? 46 : 36;
-  const bg = isActive ? cafe.color : '#fff';
-  const fg = isActive ? '#fff' : cafe.color;
-  return {
-    content: `<div style="display:flex;flex-direction:column;align-items:center;cursor:pointer;">
-      <div style="width:${size}px;height:${size}px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);
-        background:${bg};border:3px solid ${cafe.color};display:flex;align-items:center;justify-content:center;
-        box-shadow:0 ${isActive?4:2}px ${isActive?14:6}px rgba(0,0,0,.25);">
+function makeIcon(cafe,isActive){
+  const sz=isActive?46:36;const bg=isActive?cafe.color:'#fff';const fg=isActive?'#fff':cafe.color;
+  return{
+    content:`<div style="display:flex;flex-direction:column;align-items:center;cursor:pointer;">
+      <div style="width:${sz}px;height:${sz}px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:${bg};border:3px solid ${cafe.color};display:flex;align-items:center;justify-content:center;box-shadow:0 ${isActive?4:2}px ${isActive?14:6}px rgba(0,0,0,.25);">
         <span style="transform:rotate(45deg);font-size:${isActive?18:14}px;">☕</span>
       </div>
-      <div style="margin-top:4px;background:${isActive?cafe.color:'rgba(255,255,255,.95)'};color:${fg};
-        padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;white-space:nowrap;
-        box-shadow:0 1px 4px rgba(0,0,0,.15);">${cafe.name}</div>
+      <div style="margin-top:4px;background:${isActive?cafe.color:'rgba(255,255,255,.95)'};color:${fg};padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.15);">${cafe.name}</div>
     </div>`,
-    anchor: new naver.maps.Point((size+80)/2, size+26)
+    anchor:new naver.maps.Point((sz+80)/2,sz+26)
   };
 }
-
-function selectCafe(id) {
-  activeId = id;
-  const cafe = CAFES.find(c => c.id === id);
+function selectCafe(id){
+  activeId=id;
+  const cafe=CAFES.find(c=>c.id===id);
   updatePanel(cafe);
-  if (map && typeof naver !== 'undefined') {
-    Object.entries(markers).forEach(([mid, m]) => {
-      const c = CAFES.find(x => x.id === +mid);
-      m.setIcon(makeNaverIcon(c, +mid === id));
-      m.setZIndex(+mid === id ? 100 : 1);
+  if(map&&typeof naver!=='undefined'){
+    Object.entries(markers).forEach(([mid,m])=>{
+      const c=CAFES.find(x=>x.id===+mid);
+      m.setIcon(makeIcon(c,+mid===id));m.setZIndex(+mid===id?100:1);
     });
-    map.setCenter(new naver.maps.LatLng(cafe.lat, cafe.lng));
-    map.setZoom(14, true);
+    map.setCenter(new naver.maps.LatLng(cafe.lat,cafe.lng));
+    map.setZoom(14,true);
   }
-  document.getElementById('panel').scrollTo({top:0, behavior:'smooth'});
+  document.getElementById('cafeContent').scrollTo({top:0,behavior:'smooth'});
 }
 
-/* ═══════════════════════════════════
-   초기화
-   ═══════════════════════════════════ */
+/* 초기화 */
 updatePanel(CAFES[0]);
-window.addEventListener('load', () => setTimeout(initMap, 100));
+window.addEventListener('load',()=>setTimeout(initMap,100));
+</script>
+</body>
+</html>
+  }).observe(document.getElementById('map'),{childList:true,subtree:true});
+  CAFES.forEach(cafe=>{
+    const m=new naver.maps.Marker({position:new naver.maps.LatLng(cafe.lat,cafe.lng),map,title:cafe.name,icon:makeIcon(cafe,cafe.id===activeId),zIndex:cafe.id===activeId?100:1});
+    naver.maps.Event.addListener(m,'click',()=>selectCafe(cafe.id));
+    markers[cafe.id]=m;
+  });
+}
+function makeIcon(cafe,isActive){
+  const sz=isActive?46:36;const bg=isActive?cafe.color:'#fff';const fg=isActive?'#fff':cafe.color;
+  return{
+    content:`<div style="display:flex;flex-direction:column;align-items:center;cursor:pointer;">
+      <div style="width:${sz}px;height:${sz}px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:${bg};border:3px solid ${cafe.color};display:flex;align-items:center;justify-content:center;box-shadow:0 ${isActive?4:2}px ${isActive?14:6}px rgba(0,0,0,.25);">
+        <span style="transform:rotate(45deg);font-size:${isActive?18:14}px;">☕</span>
+      </div>
+      <div style="margin-top:4px;background:${isActive?cafe.color:'rgba(255,255,255,.95)'};color:${fg};padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.15);">${cafe.name}</div>
+    </div>`,
+    anchor:new naver.maps.Point((sz+80)/2,sz+26)
+  };
+}
+function selectCafe(id){
+  activeId=id;
+  const cafe=CAFES.find(c=>c.id===id);
+  updatePanel(cafe);
+  if(map&&typeof naver!=='undefined'){
+    Object.entries(markers).forEach(([mid,m])=>{
+      const c=CAFES.find(x=>x.id===+mid);
+      m.setIcon(makeIcon(c,+mid===id));m.setZIndex(+mid===id?100:1);
+    });
+    map.setCenter(new naver.maps.LatLng(cafe.lat,cafe.lng));
+    map.setZoom(14,true);
+  }
+  document.getElementById('cafeContent').scrollTo({top:0,behavior:'smooth'});
+}
+
+/* 초기화 */
+updatePanel(CAFES[0]);
+window.addEventListener('load',()=>setTimeout(initMap,100));
 </script>
 </body>
 </html>
