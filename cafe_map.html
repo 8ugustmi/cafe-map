@@ -424,7 +424,11 @@ function shareKakao(e,name){
   document.getElementById('shareMenu').classList.remove('open');
   const cafeName=decodeURIComponent(name);
   const url=window.location.href;
-  // 1순위: Kakao Link API (앱키 입력 시 활성화)
+  // Kakao SDK 재초기화 시도
+  try{
+    if(window.Kakao&&!window.Kakao.isInitialized()) window.Kakao.init(KAKAO_JS_KEY);
+  }catch(err){}
+  // Kakao SDK 공유
   if(window.Kakao&&window.Kakao.isInitialized()){
     try{
       window.Kakao.Share.sendDefault({
@@ -438,22 +442,26 @@ function shareKakao(e,name){
         buttons:[{title:'카페 보러가기',link:{mobileWebUrl:url,webUrl:url}}]
       });
       return;
-    }catch(err){console.error('Kakao share error:',err);}
+    }catch(err){console.error('Kakao Share error:',err);}
   }
-  // 2순위: Web Share API (모바일 네이티브 공유 시트)
-  if(navigator.share){
-    navigator.share({title:cafeName+' | 카페 지도',text:cafeName+' — 카페 지도에서 발견한 감성 카페',url}).catch(()=>{});
+  // 모바일: 카카오톡 딥링크
+  const isMobile=/Android|iPhone|iPad/i.test(navigator.userAgent);
+  if(isMobile){
+    window.location.href=`kakaotalk://msg/send?text=${encodeURIComponent(cafeName+'\n'+url)}`;
+    setTimeout(()=>{if(!document.hidden)copyLinkFallback(url);},1500);
     return;
   }
-  // 3순위: 카카오톡 딥링크 → 실패 시 클립보드 복사
-  window.location.href=`kakaotalk://msg/send?text=${encodeURIComponent(cafeName+'\n'+url)}`;
-  setTimeout(()=>{
-    if(!document.hidden){
-      navigator.clipboard.writeText(url)
-        .then(()=>showToast('카카오톡 앱이 없어요. 링크를 복사했어요 ✓'))
-        .catch(()=>{});
-    }
-  },1500);
+  // 데스크탑: 링크 복사 (Windows 공유창 없이)
+  copyLinkFallback(url);
+}
+function copyLinkFallback(url){
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(url).then(()=>showToast('링크가 복사되었어요 ✓')).catch(()=>{});
+  }else{
+    const ta=document.createElement('textarea');ta.value=url;
+    document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+    showToast('링크가 복사되었어요 ✓');
+  }
 }
 function copyLink(e){
   e.stopPropagation();
